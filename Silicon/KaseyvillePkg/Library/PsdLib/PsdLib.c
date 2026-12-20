@@ -35,7 +35,7 @@
 
 #define CPUID_STRUCTURED_EXTENDED_FEATURE_FLAGS 0x7
 #define PSD_VERSION_MAJOR                               0x0000
-#define PSD_VERSION_MINOR                               0x0004
+#define PSD_VERSION_MINOR                               0x0005
 #define PSD_HROT_NONE                                   0
 #define PSD_HROT_ROM                                    1
 #define PSD_HROT_TXE                                    2
@@ -94,7 +94,7 @@ GetTmeStatus (
   /// TME_ACTIVATE MSR (982H)
   if (!(Cpuid.RegEcx & BIT13)) {
     DEBUG ((DEBUG_INFO, "PSD_DEBUG TME is not supported.\n"));
-    *TmeStatus = 0;
+    *TmeStatus = PSD_FIELD_NOT_AVAILABLE_32;
     return EFI_UNSUPPORTED;
   }
 
@@ -194,79 +194,74 @@ GetSgxCapabilities (
     &Cpuid.RegEdx
   );
 
+  if (!(Cpuid.RegEbx & BIT2)) {
+    DEBUG ((DEBUG_INFO, "PSD_DEBUG SGX is not supported.\n"));
+    *SgxCapabilities = PSD_FIELD_NOT_AVAILABLE_32;
+    return EFI_SUCCESS;
+  }
+
   SgxCfgData = (SGX_CFG_DATA *)FindConfigDataByTag (CDATA_SGX_TAG);
   if (SgxCfgData == NULL) {
-    *SgxCapabilities = 0;
+    *SgxCapabilities = PSD_FIELD_NOT_AVAILABLE_32;
     DEBUG ((DEBUG_INFO, "PSD_DEBUG Return at SgxCfgData is NULL GetSgxCapabilities.\n"));
     return EFI_SUCCESS;
   }
 
-  if ((Cpuid.RegEbx & BIT2) && SgxCfgData->EnableSgx ) {
+  if (SgxCfgData->EnableSgx) {
     DEBUG ((DEBUG_INFO, " PSD_DEBUG SGX is enabled and supported\n"));
     SgxCaps.Bits.Enabled = 1;
     DEBUG ((DEBUG_INFO, "SgxCfgData->PrmrrSize=0x%llx\n",SgxCfgData->PrmrrSize));
 
     switch((UINT64)(SgxCfgData->PrmrrSize))
     {
-      case 0x80000: //512K
+      case 0x8000000: //128M
         SgxCaps.Bits.PRMRR =0x01;
         break;
-      case 0x100000: //1M
+      case 0x10000000: //256M
         SgxCaps.Bits.PRMRR =0x02;
         break;
-      case 0x200000: //2M
+      case 0x20000000: //512M
         SgxCaps.Bits.PRMRR =0x03;
         break;
-      case 0x2000000: //32M
+      case 0x40000000: //1G
         SgxCaps.Bits.PRMRR =0x04;
         break;
-      case 0x4000000: //64M
+      case 0x80000000: //2G
         SgxCaps.Bits.PRMRR =0x05;
         break;
-      case 0x8000000: //128M
+      case 0x100000000: //4G
         SgxCaps.Bits.PRMRR =0x06;
         break;
-      case 0x10000000: //256M
+      case 0x200000000: //8G
         SgxCaps.Bits.PRMRR =0x07;
         break;
-      case 0x20000000: //512M
+      case 0x400000000: //16G
         SgxCaps.Bits.PRMRR =0x08;
         break;
-      case 0x40000000: //1G
+      case 0x800000000: //32G
         SgxCaps.Bits.PRMRR =0x09;
         break;
-      case 0x80000000: //2G
+      case 0x1000000000: //64G
         SgxCaps.Bits.PRMRR =0x0a;
         break;
-      case 0x100000000: //4G
+      case 0x2000000000: //128G
         SgxCaps.Bits.PRMRR =0x0b;
         break;
-      case 0x200000000: //8G
+      case 0x4000000000: //256G
         SgxCaps.Bits.PRMRR =0x0c;
         break;
-      case 0x800000000: //64G
+      case 0x8000000000: //512G
         SgxCaps.Bits.PRMRR =0x0d;
-        break;
-      case 0x1000000000: //128G
-        SgxCaps.Bits.PRMRR =0x0e;
-        break;
-      case 0x2000000000: //256G
-        SgxCaps.Bits.PRMRR =0x0f;
-        break;
-      case 0x4000000000: //512G
-        SgxCaps.Bits.PRMRR =0x10;
         break;
       default:
         SgxCaps.Bits.PRMRR =0x00;
         break;
     }
-    SgxCaps.Bits.PRMRR = SgxCaps.Bits.PRMRR << 1;
     SgxCaps.Bits.SgxQos = SgxCfgData->SgxQos;
     SgxCaps.Bits.SgxAutoMpRegistration = SgxCfgData->SgxAutoRegistration;
     SgxCaps.Bits.SgxDebugMode = SgxCfgData->SgxDebugMode;
   } else {
-    //SGX config is null. setting PRMRR into SGX caps to default = 0.
-    DEBUG ((DEBUG_INFO, "PSD_DEBUG Return at GetSgxCapabilities is zero.\n"));
+    DEBUG ((DEBUG_INFO, "PSD_DEBUG SGX is supported but disabled.\n"));
     *SgxCapabilities = 0;
     return EFI_SUCCESS;
   }
@@ -381,6 +376,14 @@ UpdateAcpiPsdTable (
   if (EFI_ERROR(Status)) {
     DEBUG((DEBUG_ERROR, " GetTmeStatus failed =%x\n",Status));
   }
+
+  Psdt->BootGuardPqcCapability      = PSD_FIELD_NOT_AVAILABLE_32;
+  Psdt->BootGuardSupportedAlgBitmap = PSD_FIELD_NOT_AVAILABLE_32;
+  Psdt->BootGuardActiveAlg          = PSD_FIELD_NOT_AVAILABLE_8;
+  Psdt->BootGuardPqcInfoRevision    = EFI_ACPI_PSD_BTG_PQC_INFO_REVISION;
+  Psdt->FipsEnableMode              = PSD_FIELD_NOT_AVAILABLE_8;
+  ZeroMem (Psdt->Reserved, sizeof (Psdt->Reserved));
+  Psdt->TxtStatus                   = 0;
 
   DumpHex (2, 0, sizeof(EFI_ACPI_PSD_TABLE), (VOID *)Table);
   DEBUG( (DEBUG_VERBOSE, "UpdateAcpiPsdTable() end\n") );

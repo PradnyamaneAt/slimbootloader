@@ -20,6 +20,9 @@
 #define EFI_ACPI_PSD_TABLE_REVISION       0x1
 #define EFI_ACPI_PSD_FW_VENDOR_SIZE       16
 #define EFI_ACPI_PSD_FW_VENDOR            "INTEL           "   // 16 bytes long
+#define EFI_ACPI_PSD_BTG_PQC_INFO_REVISION 0x01
+#define PSD_FIELD_NOT_AVAILABLE_32        0xFFFFFFFF
+#define PSD_FIELD_NOT_AVAILABLE_8         0xFF
 
 
 #pragma pack(1)
@@ -79,20 +82,30 @@ typedef struct {
 // PSDT Table which will be populated to OS,
 //
 typedef struct {
-  EFI_ACPI_DESCRIPTION_HEADER      Header;
-  PSD_VERSION_INFO                 PsdVersion;
-  UINT32                           CsmeSecCapabilities; //in APL it is called TXE.
-  UINT32                           SgxCapabilities;
-  SEC_VERSION_INFO                 FwVer;
-  UINT8                            FwVendor[EFI_ACPI_PSD_FW_VENDOR_SIZE];
-  UINT8                            EomState;
-  UINT8                            SecureBoot;
-  UINT8                            MeasuredBoot;
-  UINT8                            HwrotType;
-  UINT32                           TmeStatus;
+  EFI_ACPI_DESCRIPTION_HEADER      Header;                        // Offset 0
+  PSD_VERSION_INFO                 PsdVersion;                    // Offset 36
+  UINT32                           CsmeSecCapabilities;           // Offset 40, Platform Security FW Capabilities
+  UINT32                           SgxCapabilities;               // Offset 44
+  SEC_VERSION_INFO                 FwVer;                         // Offset 48
+  UINT8                            FwVendor[EFI_ACPI_PSD_FW_VENDOR_SIZE]; // Offset 64
+  UINT8                            EomState;                      // Offset 80
+  UINT8                            SecureBoot;                    // Offset 81
+  UINT8                            MeasuredBoot;                  // Offset 82
+  UINT8                            HwrotType;                     // Offset 83
+  UINT32                           TmeStatus;                     // Offset 84
+  UINT32                           BootGuardPqcCapability;        // Offset 88
+  UINT32                           BootGuardSupportedAlgBitmap;   // Offset 92
+  UINT8                            BootGuardActiveAlg;            // Offset 96
+  UINT8                            BootGuardPqcInfoRevision;      // Offset 97
+  UINT8                            FipsEnableMode;                // Offset 98
+  UINT8                            Reserved[2];                   // Offset 99
+  UINT8                            TxtStatus;                     // Offset 101
 } EFI_ACPI_PSD_TABLE;
 
 #pragma pack()
+
+STATIC_ASSERT (OFFSET_OF (EFI_ACPI_PSD_TABLE, TxtStatus) == 101, "PSDS TxtStatus must be at offset 101");
+STATIC_ASSERT (sizeof (EFI_ACPI_PSD_TABLE) == 102, "PSDS table size must be 102 bytes");
 
 /**
 

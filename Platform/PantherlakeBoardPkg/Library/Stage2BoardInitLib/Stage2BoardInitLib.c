@@ -9,7 +9,7 @@
 #include <PlatformData.h>
 #include <Library/MeExtMeasurementLib.h>
 #include "Stage2BoardInitLib.h"
-#include <Library/PsdLib.h>
+#include <Library/PsdLib05.h>
 #include <Library/TimerLib.h>
 
 #if FixedPcdGetBool (PcdWclSupport) == 1
@@ -1617,6 +1617,7 @@ PsdTableUpdate (
   EFI_STATUS                          Status;
   EFI_ACPI_PSD_TABLE                  *PsdTable;
   PLATFORM_DATA                       *PlatformData;
+  FEATURES_CFG_DATA                   *FeaturesCfgData;
 
   if (AcpiTable == NULL) {
     DEBUG ((DEBUG_WARN, "Table is not a valid pointer\n"));
@@ -1637,10 +1638,15 @@ PsdTableUpdate (
   }
 
   // BIT0: UEFI secure boot is enabled, BIT1: Boot Guard verified boot is enabled, BIT2: Bootloader verified boot is enabled
-  PsdTable->SecureBoot = (UINT8)(((PlatformData->BtGuardInfo.VerifiedBoot) << 1) | (FeaturePcdGet (PcdVerifiedBootEnabled)) << 2);
+  PsdTable->SecureBoot |= (UINT8)(((PlatformData->BtGuardInfo.VerifiedBoot) << 1) | (FeaturePcdGet (PcdVerifiedBootEnabled)) << 2);
 
   // Check if measured boot is reflected in BtG profile
   PsdTable->MeasuredBoot = (UINT8)((PlatformData->BtGuardInfo.MeasuredBoot));
+
+  // TXT Status: 0 - Disabled, 1 - Enabled
+  FeaturesCfgData = (FEATURES_CFG_DATA *)FindConfigDataByTag (CDATA_FEATURES_TAG);
+  PsdTable->TxtStatus = (FeaturePcdGet (PcdTxtEnabled) && (FeaturesCfgData != NULL) &&
+                         (FeaturesCfgData->Features.TxtEnabled == 1)) ? 1 : 0;
 
   DumpHex (2, 0, sizeof(EFI_ACPI_PSD_TABLE), (VOID *)PsdTable);
 }

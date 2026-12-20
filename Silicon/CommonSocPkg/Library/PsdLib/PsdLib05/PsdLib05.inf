@@ -1,0 +1,45 @@
+## @file
+#  PsdLib instance implementing PSDS v0.5.
+#
+#  Copyright (c) 2026, Intel Corporation. All rights reserved.<BR>
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PsdLib05
+  FILE_GUID                      = 5c1e8f2a-7b3d-4e61-9a0c-2d4f6b8e1a37
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PsdLib05
+
+[Sources]
+  PsdLib05.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  BootloaderCorePkg/BootloaderCorePkg.dec
+  BootloaderCommonPkg/BootloaderCommonPkg.dec
+  Silicon/CommonSocPkg/CommonSocPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  HeciLib
+  HobLib
+  PcdLib
+  BaseMemoryLib
+  BootloaderCoreLib
+  BootloaderCommonLib
+  SecureBootLib
+
+[Guids]
+  gMeBiosPayloadHobGuid
+
+[Pcd]
+  gPlatformCommonLibTokenSpaceGuid.PcdAcpiDefaultOemId
+  gPlatformCommonLibTokenSpaceGuid.PcdAcpiDefaultOemTableId
+  gPlatformCommonLibTokenSpaceGuid.PcdAcpiDefaultOemRevision
+  gPlatformCommonLibTokenSpaceGuid.PcdAcpiDefaultCreatorId
+  gPlatformCommonLibTokenSpaceGuid.PcdAcpiDefaultCreatorRevision

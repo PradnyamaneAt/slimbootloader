@@ -58,7 +58,7 @@
   IgdOpRegionLib30
   HeciLib
   VtdLib
-  PsdLib
+  PsdLib05
   MeExtMeasurementLib
   WatchDogTimerLib
   FspsUpdUpdateLib

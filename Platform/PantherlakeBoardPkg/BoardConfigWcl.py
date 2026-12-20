@@ -393,7 +393,7 @@ class Board(BaseBoard):
             'DmarLib|Silicon/CommonSocPkg/Library/DmarLib/DmarLib.inf',
             'MadtLib|Silicon/CommonSocPkg/Library/MadtLib/MadtLib.inf',
             'McfgLib|Silicon/CommonSocPkg/Library/McfgLib/McfgLib.inf',
-            'PsdLib|Silicon/CommonSocPkg/Library/PsdLib/PsdLib.inf',
+            'PsdLib05|Silicon/CommonSocPkg/Library/PsdLib/PsdLib05/PsdLib05.inf',
             'HeciMeExtLib|Silicon/CommonSocPkg/Library/HeciMeExtLib/HeciMeExtLib.inf',
             'MeExtMeasurementLib|Silicon/$(SILICON_PKG_NAME)/Library/MeExtMeasurementLib/MeExtMeasurementLib.inf',
             'WatchDogTimerLib|Silicon/CommonSocPkg/Library/WatchDogTimerLib/WatchDogTimerLib.inf',
